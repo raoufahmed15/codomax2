@@ -19,10 +19,23 @@ import streamlit as st
 from dotenv import load_dotenv
 from openai import (APIConnectionError, AuthenticationError,
                     BadRequestError, OpenAI, RateLimitError)
+from streamlit.errors import StreamlitSecretNotFoundError
 
+st.set_page_config(page_title="AI Tutor Chat", page_icon="💬")
 load_dotenv()                                   # reads .env → environment variables
+api_key = os.getenv("GROQ_API_KEY")
+if not api_key:
+    try:
+        api_key = st.secrets.get("GROQ_API_KEY")
+    except StreamlitSecretNotFoundError:
+        api_key = None
+
+if not api_key:
+    st.error("Set `GROQ_API_KEY` in Streamlit Cloud under Manage app > Settings > Secrets.")
+    st.stop()
+
 client = OpenAI(
-    api_key=os.environ["GROQ_API_KEY"],         # never hardcode keys
+    api_key=api_key,                            # never hardcode keys
     base_url="https://api.groq.com/openai/v1",  # Groq speaks the OpenAI dialect
 )
 
@@ -32,7 +45,6 @@ PRICES = {
     "llama-3.1-8b-instant": (0.05, 0.08),
 }
 
-st.set_page_config(page_title="AI Tutor Chat", page_icon="💬")
 st.title("AI Tutor Chat")
 st.caption("LLM APIs & Application Development · milestone app")
 
